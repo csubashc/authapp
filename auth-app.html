@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prism — Auth</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;1,400&family=Playfair+Display:wght@600&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f4f0;
+      --surface: #ffffff;
+      --surface2: #f0efe9;
+      --border: rgba(0,0,0,0.1);
+      --border2: rgba(0,0,0,0.18);
+      --text: #1a1917;
+      --muted: #6b6a65;
+      --accent: #1c1c2e;
+      --accent-hover: #2d2d48;
+      --danger: #c0392b;
+      --success: #1a6b45;
+      --info: #1a4fa0;
+      --radius: 10px;
+      --radius-lg: 16px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    #root { width: 100%; }
+
+    /* Layout */
+    .auth-shell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: fadeDown .4s ease both;
+    }
+
+    .logo-gem {
+      width: 38px; height: 38px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .logo-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      color: var(--text);
+      letter-spacing: -0.3px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem 2rem 2rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 2px 24px rgba(0,0,0,0.06);
+      animation: fadeUp .4s ease both .05s;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      background: var(--surface2);
+      border-radius: 8px;
+      padding: 3px;
+      margin-bottom: 1.75rem;
+      gap: 2px;
+    }
+
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 8px 0;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all .15s;
+      user-select: none;
+    }
+
+    .tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    /* Form */
+    .field { margin-bottom: 1rem; }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 13px;
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(28,28,46,.08);
+    }
+
+    .field input.error { border-color: var(--danger); }
+
+    .field-error {
+      font-size: 12px;
+      color: var(--danger);
+      margin-top: 4px;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      padding: 11px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      margin-top: .5rem;
+      transition: background .15s, transform .1s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: scale(0.99); }
+    .btn-primary:disabled { opacity: .55; cursor: not-allowed; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      margin: 1.25rem 0;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 0.5px;
+      background: var(--border);
+    }
+
+    .btn-google {
+      width: 100%;
+      padding: 10px;
+      background: var(--surface);
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: var(--text);
+      transition: background .15s;
+    }
+
+    .btn-google:hover { background: var(--surface2); }
+
+    /* Alert */
+    .alert {
+      padding: 10px 13px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      margin-bottom: 1rem;
+      animation: fadeDown .2s ease;
+    }
+    .alert.danger { background: #fdecea; color: var(--danger); border: 0.5px solid #f5c6c4; }
+    .alert.success { background: #e6f4ed; color: var(--success); border: 0.5px solid #a8d9bc; }
+
+    /* Hint */
+    .hint {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 1.25rem;
+    }
+
+    .hint button {
+      background: none; border: none;
+      color: var(--info); font-size: 12px;
+      cursor: pointer; font-family: inherit;
+      font-weight: 500; padding: 0;
+    }
+
+    /* Dashboard */
+    .dashboard {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 2px 24px rgba(0,0,0,0.06);
+      animation: fadeUp .35s ease both;
+    }
+
+    .dash-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+    }
+
+    .dash-title { font-family: 'Playfair Display', serif; font-size: 20px; }
+    .dash-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+    .btn-sm {
+      padding: 7px 14px;
+      background: none;
+      border: 0.5px solid var(--border2);
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--text);
+      transition: background .15s;
+    }
+    .btn-sm:hover { background: var(--surface2); }
+
+    .user-card {
+      background: var(--surface2);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 1.25rem;
+    }
+
+    .avatar {
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .avatar.google { background: #4285F4; }
+
+    .user-name { font-weight: 500; font-size: 15px; }
+    .user-email { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* DB Panel */
+    .db-panel {
+      margin-top: 1.25rem;
+    }
+
+    .db-label {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      margin-bottom: .6rem;
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    .db-badge {
+      background: #e6f4ed; color: var(--success);
+      padding: 2px 7px; border-radius: 4px;
+      font-size: 10px; font-weight: 500;
+    }
+
+    .db-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .db-table th {
+      text-align: left;
+      padding: 6px 10px;
+      background: var(--surface2);
+      color: var(--muted);
+      font-weight: 500;
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    .db-table th:first-child { border-radius: 6px 0 0 0; }
+    .db-table th:last-child { border-radius: 0 6px 0 0; }
+
+    .db-table td {
+      padding: 8px 10px;
+      border-bottom: 0.5px solid var(--border);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+    }
+
+    .db-table tr:last-child td { border-bottom: none; }
+    .db-table tr.current td { background: #f0f7ff; }
+
+    .provider-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 10px; font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .pill-email { background: #e8eaf6; color: #3949ab; }
+    .pill-google { background: #fce8e6; color: #c62828; }
+
+    /* Spinner */
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+    }
+
+    /* Animations */
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+    @keyframes fadeUp   { from { opacity: 0; transform: translateY(12px);  } to { opacity: 1; transform: none; } }
+    @keyframes spin     { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+  const { useState, useRef } = React;
+
+  /* ─── Mock In-Memory DB (swap for Vercel KV / Postgres later) ─── */
+  const MockDB = (() => {
+    const users = [
+      { id: 'u_demo1', name: 'Demo User', email: 'demo@example.com', password: 'demo123', provider: 'email', createdAt: '2025-04-20T10:00:00Z' }
+    ];
+
+    return {
+      findByEmail: (email) => users.find(u => u.email.toLowerCase() === email.toLowerCase()),
+      create: ({ name, email, password, provider }) => {
+        const user = {
+          id: 'u_' + Math.random().toString(36).slice(2, 9),
+          name, email, password: password || null,
+          provider: provider || 'email',
+          createdAt: new Date().toISOString()
+        };
+        users.push(user);
+        return user;
+      },
+      getAll: () => [...users],
+    };
+  })();
+
+  /* ─── Auth Service ─── */
+  const AuthService = {
+    async signIn(email, password) {
+      await delay(600);
+      const user = MockDB.findByEmail(email);
+      if (!user) throw new Error('No account found with that email.');
+      if (user.provider === 'google') throw new Error('This account uses Google sign-in.');
+      if (user.password !== password) throw new Error('Incorrect password.');
+      return sanitize(user);
+    },
+
+    async signUp(name, email, password) {
+      await delay(700);
+      if (MockDB.findByEmail(email)) throw new Error('An account with this email already exists.');
+      const user = MockDB.create({ name, email, password, provider: 'email' });
+      return sanitize(user);
+    },
+
+    async googleAuth() {
+      await delay(800);
+      // Simulate Google returning a profile
+      const googleProfile = {
+        name: 'Google User',
+        email: 'google.user@gmail.com',
+        provider: 'google'
+      };
+      let user = MockDB.findByEmail(googleProfile.email);
+      if (!user) user = MockDB.create(googleProfile);
+      return sanitize(user);
+    }
+  };
+
+  function sanitize(u) { return { id: u.id, name: u.name, email: u.email, provider: u.provider, createdAt: u.createdAt }; }
+  function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  /* ─── Validation ─── */
+  function validate(mode, fields) {
+    const errors = {};
+    if (mode === 'signup' && !fields.name?.trim()) errors.name = 'Name is required';
+    if (!fields.email?.trim()) errors.email = 'Email is required';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)) errors.email = 'Enter a valid email';
+    if (!fields.password) errors.password = 'Password is required';
+    else if (fields.password.length < 6) errors.password = 'At least 6 characters';
+    if (mode === 'signup' && fields.password && fields.confirm !== fields.password) errors.confirm = 'Passwords do not match';
+    return errors;
+  }
+
+  /* ─── Google Icon ─── */
+  const GoogleIcon = () => (
+    <svg width="16" height="16" viewBox="0 0 18 18">
+      <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615Z" fill="#4285F4"/>
+      <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18Z" fill="#34A853"/>
+      <path d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332Z" fill="#FBBC05"/>
+      <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58Z" fill="#EA4335"/>
+    </svg>
+  );
+
+  /* ─── Auth Form ─── */
+  function AuthForm({ onAuth }) {
+    const [mode, setMode] = useState('login');
+    const [fields, setFields] = useState({ name: '', email: '', password: '', confirm: '' });
+    const [errors, setErrors] = useState({});
+    const [alert, setAlert] = useState(null);
+    const [loading, setLoading] = useState(false);
+    const [googleLoading, setGoogleLoading] = useState(false);
+
+    const set = (k, v) => { setFields(f => ({ ...f, [k]: v })); setErrors(e => ({ ...e, [k]: '' })); setAlert(null); };
+
+    const switchMode = (m) => {
+      setMode(m); setErrors({}); setAlert(null);
+      setFields({ name: '', email: '', password: '', confirm: '' });
+    };
+
+    const submit = async () => {
+      const errs = validate(mode, fields);
+      if (Object.keys(errs).length) { setErrors(errs); return; }
+      setLoading(true); setAlert(null);
+      try {
+        let user;
+        if (mode === 'login') user = await AuthService.signIn(fields.email, fields.password);
+        else user = await AuthService.signUp(fields.name, fields.email, fields.password);
+        onAuth(user);
+      } catch (e) {
+        setAlert({ type: 'danger', msg: e.message });
+      } finally { setLoading(false); }
+    };
+
+    const googleAuth = async () => {
+      setGoogleLoading(true); setAlert(null);
+      try {
+        const user = await AuthService.googleAuth();
+        onAuth(user);
+      } catch (e) {
+        setAlert({ type: 'danger', msg: e.message });
+      } finally { setGoogleLoading(false); }
+    };
+
+    return (
+      <div className="auth-shell">
+        <div className="logo-row">
+          <div className="logo-gem">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M10 2L17 6V14L10 18L3 14V6L10 2Z" fill="white" opacity=".85"/>
+              <circle cx="10" cy="10" r="3" fill="#1c1c2e"/>
+            </svg>
+          </div>
+          <span className="logo-text">Prism</span>
+        </div>
+
+        <div className="card">
+          <div className="tabs">
+            <div className={`tab ${mode === 'login' ? 'active' : ''}`} onClick={() => switchMode('login')}>Sign in</div>
+            <div className={`tab ${mode === 'signup' ? 'active' : ''}`} onClick={() => switchMode('signup')}>Create account</div>
+          </div>
+
+          {alert && <div className={`alert ${alert.type}`}>{alert.msg}</div>}
+
+          {mode === 'signup' && (
+            <div className="field">
+              <label>Full name</label>
+              <input type="text" value={fields.name} onChange={e => set('name', e.target.value)}
+                placeholder="Jane Smith" className={errors.name ? 'error' : ''} />
+              {errors.name && <div className="field-error">{errors.name}</div>}
+            </div>
+          )}
+
+          <div className="field">
+            <label>Email address</label>
+            <input type="email" value={fields.email} onChange={e => set('email', e.target.value)}
+              placeholder="you@example.com" className={errors.email ? 'error' : ''} />
+            {errors.email && <div className="field-error">{errors.email}</div>}
+          </div>
+
+          <div className="field">
+            <label>Password</label>
+            <input type="password" value={fields.password} onChange={e => set('password', e.target.value)}
+              placeholder="••••••••" className={errors.password ? 'error' : ''} />
+            {errors.password && <div className="field-error">{errors.password}</div>}
+          </div>
+
+          {mode === 'signup' && (
+            <div className="field">
+              <label>Confirm password</label>
+              <input type="password" value={fields.confirm} onChange={e => set('confirm', e.target.value)}
+                placeholder="••••••••" className={errors.confirm ? 'error' : ''} />
+              {errors.confirm && <div className="field-error">{errors.confirm}</div>}
+            </div>
+          )}
+
+          <button className="btn-primary" onClick={submit} disabled={loading}>
+            {loading ? <div className="spinner" /> : (mode === 'login' ? 'Sign in' : 'Create account')}
+          </button>
+
+          <div className="divider">or</div>
+
+          <button className="btn-google" onClick={googleAuth} disabled={googleLoading}>
+            {googleLoading ? <div className="spinner" style={{borderColor:'rgba(0,0,0,.2)', borderTopColor:'#333'}} /> : <GoogleIcon />}
+            {googleLoading ? 'Connecting…' : 'Continue with Google'}
+          </button>
+
+          {mode === 'login' && (
+            <p className="hint">
+              Test credentials: <code>demo@example.com</code> / <code>demo123</code>
+            </p>
+          )}
+
+          <p className="hint">
+            {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
+            <button onClick={() => switchMode(mode === 'login' ? 'signup' : 'login')}>
+              {mode === 'login' ? 'Create one' : 'Sign in'}
+            </button>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  /* ─── Dashboard (post-login) ─── */
+  function Dashboard({ user, onSignOut }) {
+    const initials = user.name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+    const allUsers = MockDB.getAll();
+
+    return (
+      <div className="auth-shell">
+        <div className="logo-row">
+          <div className="logo-gem">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M10 2L17 6V14L10 18L3 14V6L10 2Z" fill="white" opacity=".85"/>
+              <circle cx="10" cy="10" r="3" fill="#1c1c2e"/>
+            </svg>
+          </div>
+          <span className="logo-text">Prism</span>
+        </div>
+
+        <div className="dashboard">
+          <div className="dash-header">
+            <div>
+              <div className="dash-title">Welcome back</div>
+              <div className="dash-sub">You're signed in successfully</div>
+            </div>
+            <button className="btn-sm" onClick={onSignOut}>Sign out</button>
+          </div>
+
+          <div className="user-card">
+            <div className={`avatar ${user.provider === 'google' ? 'google' : ''}`}>{initials}</div>
+            <div>
+              <div className="user-name">{user.name}</div>
+              <div className="user-email">{user.email}</div>
+            </div>
+          </div>
+
+          <div className="db-panel">
+            <div className="db-label">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <ellipse cx="6" cy="3" rx="4.5" ry="1.5" stroke="currentColor" strokeWidth="1"/>
+                <path d="M1.5 3v3c0 .828 2.015 1.5 4.5 1.5S10.5 6.828 10.5 6V3" stroke="currentColor" strokeWidth="1"/>
+                <path d="M1.5 6v3c0 .828 2.015 1.5 4.5 1.5S10.5 9.828 10.5 9V6" stroke="currentColor" strokeWidth="1"/>
+              </svg>
+              Mock DB — users table
+              <span className="db-badge">In-memory</span>
+            </div>
+
+            <table className="db-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Provider</th>
+                  <th>Created</th>
+                </tr>
+              </thead>
+              <tbody>
+                {allUsers.map(u => (
+                  <tr key={u.id} className={u.email === user.email ? 'current' : ''}>
+                    <td>{u.id}</td>
+                    <td style={{fontFamily:"'DM Sans',sans-serif"}}>{u.name}</td>
+                    <td>{u.email}</td>
+                    <td>
+                      <span className={`provider-pill ${u.provider === 'google' ? 'pill-google' : 'pill-email'}`}>
+                        {u.provider}
+                      </span>
+                    </td>
+                    <td>{new Date(u.createdAt).toLocaleDateString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <p style={{fontSize:'11px', color:'var(--muted)', marginTop:'10px', lineHeight:'1.6'}}>
+              💡 <strong>To connect a real DB:</strong> replace <code>MockDB</code> with Vercel KV calls, or add a <code>/api/auth</code> route backed by Vercel Postgres / Neon.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  /* ─── App Root ─── */
+  function App() {
+    const [user, setUser] = useState(null);
+    return user
+      ? <Dashboard user={user} onSignOut={() => setUser(null)} />
+      : <AuthForm onAuth={setUser} />;
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
